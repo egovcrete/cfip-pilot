@@ -1,6 +1,6 @@
-<!doctype html><html lang="el"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CFIP 5.0</title><style>
+<!doctype html><html lang="el"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CFIP 6.0</title><style>
 *{box-sizing:border-box}body{margin:0;background:#0b1425;color:#e6edf7;font:16px system-ui,sans-serif}aside{width:240px;position:fixed;inset:0 auto 0 0;background:#142238;padding:22px;overflow:auto}main{margin-left:240px;padding:32px;max-width:1100px}h1{font-size:32px}h2{font-size:21px}p{line-height:1.55}.brand{font-size:32px;color:#65dfce;font-weight:800}small,.muted{color:#acbdd2}nav{display:grid;gap:6px;margin:20px 0}button,input,textarea,select{font:inherit}button{background:#243750;color:white;border:1px solid #405470;border-radius:9px;padding:10px 14px;cursor:pointer}button.active,.primary{background:#66dfce;color:#102b28;font-weight:700}nav button{text-align:left}.panel{background:#15243a;border:1px solid #34455f;border-radius:14px;padding:20px;margin:16px 0}.guide{border-color:#4ca99d}.line{display:flex;gap:10px;align-items:center;flex-wrap:wrap}label{display:block;margin:12px 0 5px;color:#b9cce0}input,textarea,select{width:100%;padding:10px;background:#0d192c;color:white;border:1px solid #415572;border-radius:8px}textarea{min-height:80px}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #66dfce}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.item{padding:12px 0;border-bottom:1px solid #34455f;white-space:pre-wrap;overflow-wrap:anywhere}.tag{color:#65dfce;font-size:13px}.bar{height:8px;background:#34455f;border-radius:8px;overflow:hidden}.bar i{display:block;background:#65dfce;height:100%}dialog{background:#15243a;color:white;border:1px solid #405470;border-radius:14px;width:min(480px,95vw)}@media(max-width:760px){aside{position:static;width:auto}nav{display:flex;flex-wrap:wrap}main{margin:0;padding:16px}}@media print{aside,.no-print,button{display:none!important}main{margin:0;padding:0}body,.panel{background:white;color:black}.panel{border:0}.muted,.tag,small{color:#444}}
-</style><aside><div class="brand">CFIP</div><small>Online Pilot 5.1</small><p class="muted">Πιλοτική δοκιμή: μόνο ενδεικτικά δεδομένα. Αποθήκευση σε αυτόν τον browser, όχι κοινή βάση. Εξαγάγετε αντίγραφο πριν διαγράψετε δεδομένα περιήγησης.</p><nav id="nav"></nav><button onclick="newProject()">+ Νέο έργο</button><p><button onclick="demo()">Φόρτωση παραδείγματος</button></p></aside><main id="main"></main><dialog id="dlg"><form id="projectForm"><h2>Στοιχεία έργου</h2><label>Τίτλος</label><input name="name" required><label>Ορίζοντας</label><input name="horizon" required value="2035"><label>Κεντρικό ερώτημα</label><textarea name="question" required></textarea><p class="line"><button class="primary">Αποθήκευση</button><button type="button" onclick="dlg.close()">Ακύρωση</button></p></form></dialog><script>
+</style><aside><div class="brand">CFIP</div><small>Online Pilot 6.0</small><p class="muted">Πιλοτική δοκιμή: μόνο ενδεικτικά δεδομένα. Αποθήκευση σε αυτόν τον browser, όχι κοινή βάση. Εξαγάγετε αντίγραφο πριν διαγράψετε δεδομένα περιήγησης.</p><nav id="nav"></nav><button onclick="newProject()">+ Νέο έργο</button><p><button onclick="demo()">Φόρτωση παραδείγματος</button></p></aside><main id="main"></main><dialog id="dlg"><form id="projectForm"><h2>Στοιχεία έργου</h2><label>Τίτλος</label><input name="name" required><label>Ορίζοντας</label><input name="horizon" required value="2035"><label>Κεντρικό ερώτημα</label><textarea name="question" required></textarea><p class="line"><button class="primary">Αποθήκευση</button><button type="button" onclick="dlg.close()">Ακύρωση</button></p></form></dialog><script>
 const K='cfip-v3', old='cfip-workspace-v2';const names=['Επισκόπηση','Έργο','Τεκμήρια','Σήματα','Αβεβαιότητες','Σενάρια','Ενέργειες','Αναφορά','Αντίγραφα'];const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const fresh=(name,horizon,question)=>({name,horizon,question,evidence:[],signals:[],axes:[{low:'',high:'',impact:'',uncertainty:'',why:''},{low:'',high:'',impact:'',uncertainty:'',why:''}],scenarios:['','','',''],actions:[]});function request(method,body){const key='cfip-pilot-51';if(method==='GET')return JSON.parse(localStorage.getItem(key)||'[]');localStorage.setItem(key,JSON.stringify(body));return {}}let db;try{db=request('GET');if(!db.length)db=[fresh('Νέο έργο','2035','')]}catch(e){alert('Δεν είναι διαθέσιμη η τοπική αποθήκευση του browser.');throw e};let idx=0,page=0,dirty=false,editing=false;const P=()=>db[idx];const $=id=>document.getElementById(id);function save(){try{request('POST',db);dirty=false;return true}catch{alert('Αποτυχία αποθήκευσης. Εξαγάγετε αντίγραφο πριν κλείσετε.');return false}}function go(n){if(dirty&&!confirm('Απόρριψη μη αποθηκευμένων αλλαγών;'))return;dirty=false;page=n;render()}function field(label,name,value='',area=false,req=true){return `<label>${label}</label>${area?`<textarea name="${name}" ${req?'required':''}>${E(value)}</textarea>`:`<input name="${name}" value="${E(value)}" ${req?'required':''}>`}`}function select(label,name,opts,val=''){return `<label>${label}</label><select name="${name}" required><option value="">Επιλέξτε</option>${opts.map(x=>`<option ${x===val?'selected':''}>${E(x)}</option>`).join('')}</select>`}const levels=['Χαμηλή','Μέτρια','Υψηλή'];const completeAxis=a=>Object.values(a).every(v=>String(v).trim());function steps(p){return [!!(p.name&&p.question&&p.horizon),p.evidence.length>0,p.signals.length>0,p.axes.every(completeAxis),p.scenarios.every(s=>s.trim()),p.actions.length>0]}function next(p){let i=steps(p).indexOf(false);return i<0?7:i+1}function btn(n,t){return `<button onclick="go(${n})">${t}</button>`}function form(content,handler,label='Αποθήκευση'){return `<form class="panel" onsubmit="${handler}(event)">${content}<p><button class="primary">${label}</button></p></form>`}function render(){let p=P(),s=`<div class="tag">CFIP / ${E(p.name)}</div><h1>${names[page]}</h1><div class="line no-print"><select style="width:auto" onchange="switchP(+this.value)">${db.map((x,i)=>`<option value="${i}" ${i===idx?'selected':''}>${E(x.name)}</option>`).join('')}</select></div>`; $('nav').innerHTML=names.map((n,i)=>`<button class="${i===page?'active':''}" onclick="go(${i})">${i}. ${n}</button>`).join('');let done=steps(p),n=next(p);if(page===0)s+=`<div class="panel guide"><div class="tag">${done.filter(Boolean).length}/6 στάδια με καταχωρίσεις</div><h2>Επόμενο: ${names[n]}</h2><div class="bar"><i style="width:${done.filter(Boolean).length/6*100}%"></i></div><p><button class="primary" onclick="go(${n})">Συνέχεια →</button></p><small>Η πρόοδος αφορά πληρότητα πεδίων, όχι επιστημονική εγκυρότητα.</small></div><div class="grid">${done.map((v,i)=>`<div class="panel"><small>Στάδιο ${i+1}</small><h2>${names[i+1]}</h2><p>${v?'Υπάρχουν καταχωρίσεις':'Εκκρεμεί'}</p>${btn(i+1,'Άνοιγμα')}</div>`).join('')}</div>`;
 if(page===1)s+=form(field('Τίτλος','name',p.name)+field('Ορίζοντας','horizon',p.horizon)+field('Κεντρικό ερώτημα','question',p.question,true),'saveProject');
 if(page===2)s+=`<p>Καταγράψτε πηγές πριν εξαγάγετε σήματα.</p>${p.evidence.map((v,i)=>`<div class="item"><b>${E(v.title)}</b><br>${E(v.ref)}<br>${E(v.note)}</div>`).join('')}`+form(field('Τίτλος πηγής','title')+field('URL ή βιβλιογραφική αναφορά','ref')+field('Τι τεκμηριώνει / περιορισμοί','note','',true),'addEvidence','Προσθήκη τεκμηρίου');
@@ -33,4 +33,82 @@ const oldGo=go,oldSwitch=switchP;go=function(n){if(dirty&&!confirm('Απόρρι
 function upsert(e,key){let v=vals(e);if(editIndex>=0)P()[key][editIndex]=v;else P()[key].push(v);editIndex=-1;commit()}
 addEvidence=e=>upsert(e,'evidence');addSignal=e=>upsert(e,'signals');addAction=e=>upsert(e,'actions');
 render();
-</script></html>
+</script>
+<script>
+const trendPage=9,humanPage=10;
+names.push('Τάσεις','Ανθρώπινοι παράγοντες');
+const scenarioDefaults=['Σενάριο 1','Σενάριο 2','Σενάριο 3','Σενάριο 4'];
+function upgrade(p){
+ p.scenarioTitles ||= [...scenarioDefaults];p.axisTitles ||= ['Άξονας Α','Άξονας Β'];p.trends ||= [];p.humans ||= [];
+}
+db.forEach(upgrade);
+const oldRender6=render;
+function scenTitle(p,i){return p.scenarioTitles?.[i]||scenarioDefaults[i]}
+function actionLink(p,v){if(Number.isInteger(v.scenarioIndex))return scenTitle(p,v.scenarioIndex);let m=/^Σενάριο ([1-4])$/.exec(v.scenario||'');return m?scenTitle(p,+m[1]-1):v.scenario||'Οριζόντια'}
+function extraButton(label,fn){let b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b}
+function insertField(f,label,name,val,area=false){let d=document.createElement('div');d.innerHTML=field(label,name,val,area);f.prepend(d)}
+function dataForm(f,fn){f.addEventListener('submit',fn)}
+let extraEdit=-1;
+function extraSave(){if(save())render()}
+function extraForm(key){
+ let p=P(), v=p[key][extraEdit]||{};
+ let fields=key==='trends'?field('Τίτλος τάσης','title',v.title)+field('Περιγραφή','description',v.description,true)+field('Χρονικός ορίζοντας','horizon',v.horizon||p.horizon)+select('Ισχύς τεκμηρίωσης','strength',levels,v.strength)+`<label>Συνδεδεμένα σήματα (πολλαπλή επιλογή)</label><select name="signals" multiple required size="5">${p.signals.map((s,i)=>`<option value="${i}" ${(v.signals||[]).includes(i)?'selected':''}>${E(s.title)}</option>`).join('')}</select>`:field('Τίτλος ανθρώπινου παράγοντα','title',v.title)+field('Περιγραφή / επιπτώσεις','description',v.description,true)+field('Σύνδεση με σενάριο ή σήματα','link',v.link||'',true);
+ return `<h1>${names[page]}</h1><p>${key==='trends'?'Συνθέστε ευρύτερες κατευθύνσεις από τα σήματα. Η ενότητα είναι προαιρετική.':'Καταγράψτε ανθρώπινες και κοινωνικές διαστάσεις.'}</p>`+p[key].map((x,i)=>`<div class="panel"><h2>${E(x.title)}</h2><p>${E(x.description)}</p><small>${key==='trends'?E(x.horizon)+' · '+E(x.strength)+' · '+(x.signals||[]).map(j=>E(p.signals[j]?.title)).join(', '):E(x.link)}</small><p><button onclick="extraStart(${i})">Επεξεργασία</button> <button onclick="extraDelete(${i})">Διαγραφή</button></p></div>`).join('')+`<form class="panel" id="extraForm">${fields}<p><button class="primary">${extraEdit<0?'Προσθήκη':'Αποθήκευση αλλαγών'}</button></p></form>`;
+}
+function extraStart(i){if(dirty&&!confirm('Απόρριψη αλλαγών;'))return;dirty=false;extraEdit=i;render()}
+function extraDelete(i){if(!confirm('Διαγραφή;'))return;P()[page===trendPage?'trends':'humans'].splice(i,1);extraEdit=-1;extraSave()}
+render=function(){
+ upgrade(P());oldRender6();let p=P(),m=$('main');
+ if(page===trendPage||page===humanPage){
+ let key=page===trendPage?'trends':'humans';
+ m.innerHTML=extraForm(key)+`<div class="no-print">${btn(0,'Επισκόπηση')}</div>`;
+ let f=$('extraForm');f.oninput=()=>dirty=true;f.onsubmit=e=>{let v=vals(e);if(key==='trends'){v.signals=Array.from(f.elements.signals.selectedOptions,o=>+o.value);if(v.signals.length<2){alert('Επιλέξτε τουλάχιστον δύο σήματα για τη σύνθεση τάσης.');return}}
+ if(extraEdit>=0)p[key][extraEdit]=v;else p[key].push(v);extraEdit=-1;extraSave()};return;
+ }
+ if(page===2){let l=m.querySelector('form label');if(l)l.textContent='Τίτλος τεκμηρίου'}
+ if(page===3){let f=m.querySelector('form');if(f){let l=f.querySelector('label');if(l)l.textContent='Τίτλος σήματος';let d=document.createElement('div');d.innerHTML=field('Τι αλλάζει;','change',editIndex>=0?p.signals[editIndex]?.change||p.signals[editIndex]?.title:'',true);f.querySelector('input').after(d);}
+ let panels=m.querySelectorAll('.panel');p.signals.forEach((v,i)=>{if(v.change){let d=document.createElement('p');d.textContent='Τι αλλάζει: '+v.change;panels[i]?.prepend(d)}})}
+ if(page===4){let f=m.querySelector('form');if(f){[...f.querySelectorAll('h2')].forEach((h,i)=>{let d=document.createElement('div');d.innerHTML=field('Τίτλος αβεβαιότητας','axisTitle'+i,p.axisTitles[i]);h.after(d)});let orig=f.onsubmit;f.onsubmit=e=>{let fd=new FormData(f);p.axisTitles=[fd.get('axisTitle0'),fd.get('axisTitle1')];orig.call(f,e)};}}
+ if(page===5){
+ let f=m.querySelector('form');if(f){
+ let headings=[...f.querySelectorAll('h2')];headings.forEach((h,i)=>{h.textContent=scenTitle(p,i);let d=document.createElement('div');d.innerHTML=field('Τίτλος σεναρίου','st'+i,p.scenarioTitles[i]);h.after(d)});
+ let orig=f.onsubmit;f.onsubmit=e=>{let fd=new FormData(f);p.scenarioTitles=[0,1,2,3].map(i=>fd.get('st'+i));orig.call(f,e)};
+ let matrix=m.querySelector('section');if(matrix){matrix.querySelectorAll('.item b').forEach((b,i)=>b.textContent=scenTitle(p,i))}
+ }
+ }
+ if(page===6){
+ let f=m.querySelector('form'),sel=f?.elements.scenario;
+ if(sel){sel.innerHTML='<option value="">Επιλέξτε</option><option value="Οριζόντια">Οριζόντια</option>'+p.scenarios.map((_,i)=>`<option value="${i}">${E(scenTitle(p,i))}</option>`).join('');
+ if(editIndex>=0&&p.actions[editIndex]){let v=p.actions[editIndex];let match=/^Σενάριο ([1-4])$/.exec(v.scenario||'');sel.value=v.scenarioIndex!=null?String(v.scenarioIndex):match?String(+match[1]-1):'Οριζόντια'}
+ f.onsubmit=e=>{let v=vals(e);v.scenarioIndex=v.scenario==='Οριζόντια'?null:+v.scenario;v.scenario=v.scenarioIndex===null?'Οριζόντια':scenTitle(p,v.scenarioIndex);if(editIndex>=0)p.actions[editIndex]=v;else p.actions.push(v);editIndex=-1;commit()};
+ let panels=m.querySelectorAll('.panel');p.actions.forEach((v,i)=>{let el=panels[i]?.querySelector('small');if(el)el.textContent=actionLink(p,v)});
+ }
+ }
+ if(page===7){
+ let article=m.querySelector('article');if(article){
+ article.innerHTML=`<header><small>CFIP 6.0 · Strategic Intelligence</small><h2>${E(p.name)}</h2><p>Ορίζοντας: ${E(p.horizon)}</p><p>${E(p.question)}</p></header>
+ <h2>Σύνοψη έργου</h2><p>${p.evidence.length} τεκμήρια · ${p.signals.length} σήματα · ${p.trends.length} τάσεις · 2 άξονες · 4 σενάρια · ${p.actions.length} ενέργειες</p>
+ <h2>Τεκμήρια</h2>${p.evidence.map(v=>`<div class="item"><h3>${E(v.title)}</h3><b>Πηγή:</b> ${E(v.ref)}<br><b>Τεκμηρίωση / περιορισμοί:</b> ${E(v.note)}</div>`).join('')}
+ <h2>Σήματα</h2>${p.signals.map(v=>`<div class="item"><h3>${E(v.title)}</h3><b>Τι αλλάζει:</b> ${E(v.change||v.title)}<br><b>Πηγή:</b> ${E(p.evidence[v.source]?.title||v.source)}<br><b>STEEP:</b> ${E(v.type)} · <b>Επίδραση:</b> ${E(v.impact)} · <b>Αβεβαιότητα:</b> ${E(v.uncertainty)}<br><b>Αιτιολόγηση:</b> ${E(v.why)}</div>`).join('')}
+ <h2>Τάσεις</h2>${p.trends.map(v=>`<div class="item"><h3>${E(v.title)}</h3>${E(v.description)}<br><b>Ορίζοντας:</b> ${E(v.horizon)} · <b>Τεκμηρίωση:</b> ${E(v.strength)}<br><b>Σήματα:</b> ${(v.signals||[]).map(i=>E(p.signals[i]?.title)).join(', ')}</div>`).join('')||'<p>Δεν έχουν καταχωριστεί τάσεις.</p>'}
+ <h2>Κρίσιμες αβεβαιότητες</h2>${p.axes.map((a,i)=>`<div class="item"><h3>${E(p.axisTitles[i])}</h3><b>Χαμηλό:</b> ${E(a.low)}<br><b>Υψηλό:</b> ${E(a.high)}<br><b>Επίδραση:</b> ${E(a.impact)} · <b>Αβεβαιότητα:</b> ${E(a.uncertainty)}<br>${E(a.why)}</div>`).join('')}
+ <h2>Μήτρα σεναρίων</h2><div class="matrix">${p.scenarios.map((v,i)=>`<div class="item"><b>${E(scenTitle(p,i))}</b><br><small>${E(p.axes[0][i%2?'high':'low'])} × ${E(p.axes[1][i<2?'low':'high'])}</small></div>`).join('')}</div>
+ ${p.scenarios.map((v,i)=>`<div class="item"><h3>${E(scenTitle(p,i))}</h3>${E(v)||'—'}</div>`).join('')}
+ <h2>Ανθρώπινοι παράγοντες</h2>${p.humans.map(v=>`<div class="item"><h3>${E(v.title)}</h3>${E(v.description)}<br>${E(v.link)}</div>`).join('')||`<p>${E(p.legacyHuman||'Δεν έχουν καταχωριστεί.')}</p>`}
+ <h2>Στρατηγικές ενέργειες</h2>${p.actions.map(v=>`<div class="item"><h3>${E(v.title)}</h3><b>Υπεύθυνος:</b> ${E(v.owner)}<br><b>Ορίζοντας:</b> ${E(v.time)}<br><b>Δείκτης:</b> ${E(v.metric)}<br><b>Σύνδεση:</b> ${E(actionLink(p,v))}</div>`).join('')}`;
+ }
+ }
+ if(page===8){let para=m.querySelector('.panel p');if(para)para.textContent='Τα έργα αποθηκεύονται τοπικά στον browser. Η εισαγωγή αντικαθιστά όλα τα έργα. Εξαγάγετε πρώτα αντίγραφο.'}
+};
+const priorRemove=removeItem;
+removeItem=function(i){let p=P();if(page===3&&p.trends.some(t=>(t.signals||[]).includes(i))){alert('Το σήμα συνδέεται με τάση. Αλλάξτε πρώτα τη σύνδεση.');return}let ok=page===3;let before=p.signals.length;priorRemove(i);if(ok&&p.signals.length<before){p.trends.forEach(t=>t.signals=(t.signals||[]).map(j=>j>i?j-1:j));save();render()}};
+const priorGo=go,priorSwitch=switchP;
+go=function(n){if(dirty&&!confirm('Απόρριψη μη αποθηκευμένων αλλαγών;'))return;dirty=false;extraEdit=-1;priorGo(n)};
+switchP=function(i){if(dirty&&!confirm('Απόρριψη αλλαγών;'))return;dirty=false;extraEdit=-1;priorSwitch(i)};
+const priorImport=importDB;
+importDB=async function(el){await priorImport(el);db.forEach(upgrade);render()};
+const style=document.createElement('style');style.textContent=`.matrix{display:grid;grid-template-columns:1fr 1fr;gap:12px}.matrix .item{border:1px solid #415572;padding:12px;border-radius:8px}article h3{margin:8px 0}article .item{line-height:1.55} @media print{body{font-size:11pt}article .item,.matrix{break-inside:avoid}article h2,article h3{break-after:avoid}article{color:#111}article small{color:#444}.matrix .item{border-color:#aaa} @page{margin:16mm}}`;
+document.head.append(style);
+render();
+</script>
+</html>
